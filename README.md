@@ -15,6 +15,19 @@ npm run check   # every check except the secret and code scans
 
 The site is plain files in `public/`, with no build step.
 
+## The design configurator
+
+The home page shows design styles, options and principles on the same sample screen, to tick and tune. Choices are kept in the visitor's browser and never sent anywhere.
+
+| File in `public/configurator/` | What it holds |
+|---|---|
+| `options.js` | Every question, option, principle and word on the page. Start here to add one |
+| `samples.js`, `samples.css` | The sample screens |
+| `motion.js`, `principles.js` | The moving samples and the pictures of the laws |
+| `app.js`, `page.css` | The page around them |
+
+The fonts are under the SIL Open Font License, in `public/fonts/LICENSE.txt`.
+
 ## What every change must pass
 
 | Check | What it blocks |
