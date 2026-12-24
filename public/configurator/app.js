@@ -1,5 +1,4 @@
 import { alwaysDrawn, families, guidance, laws, questions, rules, start, tunes } from "./options.js";
-import { demo } from "./motion.js";
 import { principle } from "./principles.js";
 import { dress, sample } from "./samples.js";
 
@@ -51,33 +50,24 @@ function make(tag, props = {}, ...children) {
   return el;
 }
 
-function addSample(view, over = {}, style) {
-  const box = sample(view);
+function addSample(view, over = {}, style, variant) {
+  const box = sample(view, variant);
   samples.push({ box, over, style });
   return box;
 }
 
 function optionCard(question, key, [name, about]) {
-  const { pick, view, demo: moves } = questions[question];
+  const { pick, view } = questions[question];
   const id = `${question}-${key}`;
   const input = make("input", { type: pick === "one" ? "radio" : "checkbox", name: question, value: key, id });
   input.setAttribute("aria-describedby", `${id}-about`);
   const badge = make("span", { className: "badge", textContent: "Suggested", hidden: true });
-  const label = make("label", { htmlFor: id }, input, make("span", { textContent: name }), badge);
+  const label = make("label", { className: "pick", htmlFor: id }, input, make("span", { textContent: name }), badge);
   const card = make("div", { className: "card" });
 
-  if (moves) {
-    const settings = () => ({ motion: question === "motion" ? key : look().motion, speed: tuning().speed });
-    const { stage, play } = demo(question === "motion" ? "amount" : key, settings);
-    const again = make("button", { type: "button", className: "play", textContent: "Play" });
-    again.setAttribute("aria-label", `Play: ${name}`);
-    again.addEventListener("click", play);
-    playWhenSeen(card, play);
-    card.append(make("div", { className: "frame" }, stage, again));
-    card.classList.add("has-demo");
-  } else {
-    card.append(make("div", { className: "frame" }, question === "style" ? addSample(view, {}, key) : addSample(view, { [question]: key })));
-  }
+  const box = question === "style" ? addSample(view, {}, key) : question === "technique" ? addSample(key) : addSample(view, { [question]: key }, undefined, key);
+  card.append(make("div", { className: "frame" }, box));
+  if (box.playOnce && ["motion", "technique"].includes(question)) playWhenSeen(box);
   card.append(label, make("p", { id: `${id}-about`, textContent: about }));
 
   input.addEventListener("change", () => {
@@ -99,10 +89,7 @@ const seen = new IntersectionObserver((entries) => {
     target.playOnce();
   }
 }, { threshold: 0.7 });
-function playWhenSeen(card, play) {
-  card.playOnce = play;
-  seen.observe(card);
-}
+const playWhenSeen = (box) => seen.observe(box);
 
 function slider(key) {
   const [name, min, max, step, , say] = tunes[key];
@@ -122,27 +109,38 @@ function slider(key) {
 }
 
 function questionBlock(key) {
-  const { title, help, options, pick, tunes: sliders = [] } = questions[key];
+  const { title, help, options, pick, wide, also, tunes: sliders = [] } = questions[key];
   const undo = make("button", { type: "button", className: "undo", textContent: "Undo choice" });
   undo.setAttribute("aria-label", `Undo choice: ${title}`);
   undo.addEventListener("click", () => {
     if (pick === "one") delete state.picks[key];
     else state.techniques = [];
     changed();
-    block.querySelector("input").focus();
+    block.querySelector(".pick input").focus();
   });
   refreshers.push(() => (undo.hidden = pick === "one" ? !(key in state.picks) : !state.techniques.length));
 
-  const cards = make("div", { className: `cards cards-${Object.keys(options).length}` }, ...Object.entries(options).map(([option, details]) => optionCard(key, option, details)));
-  const block = make("fieldset", { id: key, className: "question" }, make("legend", {}, make("h3", { textContent: title })), undo);
+  const cards = make("div", { className: wide ? "cards cards-wide" : "cards" }, ...Object.entries(options).map(([option, details]) => optionCard(key, option, details)));
+  const block = make("fieldset", { id: key, className: "question" }, make("legend", {}, make("h3", {}, `${title} `, make("span", { className: "count", textContent: `${Object.keys(options).length} options` }))), undo);
   if (help) block.append(make("p", { className: "help", textContent: help }));
   if (sliders.length) block.append(make("div", { className: "tunes" }, ...sliders.map(slider)));
+  if (also) block.append(addSample(also));
   block.append(cards);
   return block;
 }
 
 function factCard(name, about, art) {
   return make("div", { className: "card fact" }, make("div", { className: "frame" }, art), make("h4", { textContent: name }), make("p", { textContent: about }));
+}
+
+// On a phone these rows are swiped, so the keyboard needs a way to scroll them too.
+const swiped = matchMedia("(max-width: 40rem)");
+function factRow(label, cards) {
+  const facts = make("div", { className: "cards", role: "group", "aria-label": label }, ...cards);
+  const update = () => (swiped.matches ? (facts.tabIndex = 0) : facts.removeAttribute("tabindex"));
+  swiped.addEventListener("change", update);
+  update();
+  return facts;
 }
 
 const main = document.querySelector("#choices");
@@ -154,12 +152,12 @@ main.append(
   make("section", { id: "built-in", className: "family" },
     make("h2", { textContent: "Built in" }),
     make("p", { className: "about", textContent: "Part of every project, so there is nothing to tick." }),
-    block("The moments people forget to design", "Drawn in the style you have chosen.",
-      make("div", { className: "cards" }, ...alwaysDrawn.map(([view, name, text]) => factCard(name, text, addSample(view))))),
+    block("The moments people forget to design", "Shown in the style you have chosen. How it looks while people wait is a choice, under Content.",
+      factRow("Moments", alwaysDrawn.map(([view, name, text]) => factCard(name, text, addSample(view))))),
     block("Three laws that always apply", "They describe how people behave, so they are the same for every brand. Try the first and last.",
-      make("div", { className: "cards" }, ...laws.map(([key, name, text]) => factCard(name, text, principle(key))))),
+      factRow("Laws", laws.map(([key, name, text]) => factCard(name, text, principle(key))))),
     block("Five principles that guide the design", "Advice for whoever does the design work. These never block a change.",
-      make("div", { className: "cards" }, ...guidance.map(([key, name, text]) => factCard(name, text, principle(key))))),
+      factRow("Principles", guidance.map(([key, name, text]) => factCard(name, text, principle(key))))),
     block("Ten rules every project keeps", "Your choices can make these stricter, but not looser.",
       make("ol", { className: "rules" }, ...rules.map((rule) => make("li", { textContent: rule })))),
   ),
@@ -168,23 +166,21 @@ main.append(
 /* Your design, side by side with the choices */
 
 const preview = document.querySelector("#preview");
-let previewEntry;
-function showPreview(view) {
-  if (previewEntry) samples.splice(samples.indexOf(previewEntry), 1);
-  preview.replaceChildren(addSample(view));
-  previewEntry = samples.at(-1);
-  for (const button of document.querySelectorAll("[data-show]")) button.setAttribute("aria-pressed", String(button.dataset.show === view));
+let summaryEntry;
+let summaryShape;
+// The summary shows the chosen kind of picker and toggle, so it is rebuilt when either changes.
+function showSummary() {
+  const { choice, toggle } = look();
+  if (summaryShape === `${choice} ${toggle}`) return;
+  summaryShape = `${choice} ${toggle}`;
+  if (summaryEntry) samples.splice(samples.indexOf(summaryEntry), 1);
+  preview.replaceChildren(addSample("summary", {}, undefined, { choice, toggle }));
+  summaryEntry = samples.at(-1);
 }
-for (const button of document.querySelectorAll("[data-show]")) {
-  button.addEventListener("click", () => {
-    showPreview(button.dataset.show);
-    refresh();
-  });
-}
-document.querySelector("#thumbnail").append(addSample("home"));
+document.querySelector("#thumbnail").append(addSample("swatch"));
 
 const panel = document.querySelector("#panel");
-const toggle = document.querySelector("#toggle");
+const toggle = document.querySelector("#open-panel");
 toggle.addEventListener("click", () => {
   const open = toggle.getAttribute("aria-expanded") !== "true";
   toggle.setAttribute("aria-expanded", String(open));
@@ -215,11 +211,15 @@ document.querySelector("#clear").addEventListener("click", () => {
   document.querySelector("#said").textContent = "Everything is cleared.";
 });
 
-function clashes({ style, scheme, motion, depth, mode, image, layout }) {
+function clashes({ style, scheme, motion, depth, mode, image, layout, form, nav, screen }) {
   const found = [];
   if (motion === "still" && state.techniques.length) found.push("You chose Still, so the motion techniques you ticked would only fade.");
   if (depth === "soft" && scheme === "contrast") found.push("Extruded shapes rely on faint edges, which works against High contrast.");
   if (layout === "full" && image === "none") found.push("Full width usually needs a strong picture, and you chose No images.");
+  if (depth === "glow" && mode === "light") found.push("Glowing edges hardly show on a light background.");
+  if (form === "side" && screen === "phone") found.push("Labels beside fields need width, and you chose Phone first.");
+  if (nav === "side" && screen === "phone") found.push("A side rail takes a lot of room on a phone. Bottom tabs would fit better.");
+  if (tuning().height < 44 && screen !== "desktop") found.push("Buttons under 44 px high are hard to press on a touch screen.");
   if (depth === "shadow" && mode === "dark") found.push("Shadows hardly show on a dark background. Outlined or Flat would be clearer.");
   if (style === "dense" && tuning().space > 115) found.push("Dense and practical works best with tighter spacing.");
   return found;
@@ -240,6 +240,7 @@ function summarise() {
 }
 
 function refresh() {
+  showSummary();
   const name = state.name.trim() || "Coastwise";
   for (const { box, over, style } of samples) {
     // A style card shows that style alone. Every other sample builds on what you have chosen.
@@ -262,7 +263,6 @@ function changed() {
 }
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
-showPreview("home");
 refresh();
 
 // The sections are drawn after the browser has looked for the address's #target.

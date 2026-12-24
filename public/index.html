@@ -17,7 +17,7 @@
     <header>
       <h1>Decide how it looks, moves and speaks.</h1>
       <div class="intro">
-        <p>Every sample is the same screen, so you are comparing designs and nothing else. Tick what the project will follow, tune it, and watch your design come together.</p>
+        <p>Every element here works, so press it, type in it and drag the sliders to change it live. Tick what the project will follow and watch your design come together.</p>
         <label for="project-name">Project name</label>
         <input id="project-name" type="text" maxlength="24" placeholder="Coastwise" autocomplete="off" aria-describedby="private">
         <p id="private">Your choices stay in this browser.</p>
@@ -26,20 +26,21 @@
     <nav aria-label="Sections">
       <ul>
         <li><a href="#look">Look</a></li>
-        <li><a href="#structure">Structure</a></li>
+        <li><a href="#controls">Controls</a></li>
+        <li><a href="#content">Content</a></li>
         <li><a href="#feel">Feel</a></li>
         <li><a href="#built-in">Built in</a></li>
       </ul>
     </nav>
     <div class="desk">
       <main id="choices" tabindex="-1">
-        <noscript><p>This page needs JavaScript to draw the samples.</p></noscript>
+        <noscript><p>This page needs JavaScript to draw the elements.</p></noscript>
       </main>
       <aside id="panel" aria-labelledby="panel-title">
-        <div class="bar">
+        <div class="panel-bar">
           <div id="thumbnail"></div>
           <p data-count></p>
-          <button id="toggle" type="button" aria-expanded="false" aria-controls="panel-body" aria-label="Open your design">Open</button>
+          <button id="open-panel" type="button" aria-expanded="false" aria-controls="panel-body" aria-label="Open your design">Open</button>
         </div>
         <div id="panel-body">
           <div class="panel-head">
@@ -47,13 +48,6 @@
             <p data-count></p>
           </div>
           <div id="preview"></div>
-          <div class="views" role="group" aria-label="Sample to show">
-            <button type="button" data-show="home">Home</button>
-            <button type="button" data-show="form">Form</button>
-            <button type="button" data-show="table">Table</button>
-            <button type="button" data-show="dialog">Dialog</button>
-            <button type="button" data-show="empty">Empty</button>
-          </div>
           <div id="clashes" role="status"></div>
           <p id="nothing">Nothing chosen yet. Pick an overall style and it will suggest the rest.</p>
           <ul id="decisions"></ul>

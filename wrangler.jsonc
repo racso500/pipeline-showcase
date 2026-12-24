@@ -1,5 +1,7 @@
 {
   "name": "pipeline-showcase",
   "compatibility_date": "2026-12-24",
-  "assets": { "directory": "./public", "not_found_handling": "404-page" }
+  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  // Cloudflare won't build a branch's preview link without this, even when it is empty.
+  "previews": {}
 }
