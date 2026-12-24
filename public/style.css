@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #0f172a);
+  --ink: light-dark(#14213d, #f1f5f9);
+  --link: light-dark(#1d4ed8, #93c5fd);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.125rem/1.6 system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  max-width: 42rem;
+  margin: auto;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: var(--link);
+}
+
+a:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 4px;
+}
