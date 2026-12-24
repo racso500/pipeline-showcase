@@ -97,8 +97,9 @@ export function wire(box) {
       button.style.minWidth = `${button.offsetWidth}px`;
       label.textContent = button.dataset.press || "Booked";
       setTimeout(() => {
-        // The words may have changed while it waited, so only put back what it replaced.
-        if (label.textContent === (button.dataset.press || "Booked")) label.textContent = before;
+        // The words may have been given a new tone while it waited.
+        label.textContent = label.dataset.next ?? before;
+        delete label.dataset.next;
         button.style.minWidth = "";
         delete button.dataset.busy;
       }, 1200);
@@ -116,7 +117,14 @@ export function wire(box) {
       show(button.dataset.toggle === "show" || pop.hidden);
       if (!pop.hidden && ["dialog", "notice"].includes(box.dataset.view)) arrive(one(box.dataset.notice === "badge" && box.dataset.view === "notice" ? ".count" : ".note, .dlg"));
     },
+    modal() {
+      one("dialog").showModal();
+      const { size, ms } = now();
+      const from = { panel: "translateX(100%)", sheet: "translateY(100%)" }[box.dataset.dialog] ?? `scale(${1 - 0.1 * size})`;
+      go(one("dialog"), { transform: [from, "none"], opacity: [0, 1] }, { duration: ms * 1.3, easing: "cubic-bezier(.2,.8,.2,1)" });
+    },
     close() {
+      if (one("dialog")) return one("dialog").close();
       show(false);
       opener.focus();
     },

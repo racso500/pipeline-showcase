@@ -62,17 +62,26 @@ function optionCard(question, key, [name, about]) {
   const input = make("input", { type: pick === "one" ? "radio" : "checkbox", name: question, value: key, id });
   input.setAttribute("aria-describedby", `${id}-about`);
   const badge = make("span", { className: "badge", textContent: "Suggested", hidden: true });
-  const label = make("label", { className: "pick", htmlFor: id }, input, make("span", { textContent: name }), badge);
+  const label = make("label", { className: "pick", htmlFor: id }, input, make("span", { className: "name", textContent: name }), badge);
   const card = make("div", { className: "card" });
 
   const box = question === "style" ? addSample(view, {}, key) : question === "technique" ? addSample(key) : addSample(view, { [question]: key }, undefined, key);
-  card.append(make("div", { className: "frame" }, box));
+  const frame = make("div", { className: "frame" }, box);
+  // Using the element chooses it too. Only pressing the name or the space around it clears it again.
+  frame.addEventListener("click", () => input.checked || input.click());
+  card.append(frame);
   if (box.playOnce && ["motion", "technique"].includes(question)) playWhenSeen(box);
   card.append(label, make("p", { id: `${id}-about`, textContent: about }));
 
   input.addEventListener("change", () => {
     if (pick === "one") state.picks[question] = key;
     else state.techniques = Object.keys(questions.technique.options).filter((k) => (k === key ? input.checked : state.techniques.includes(k)));
+    changed();
+  });
+  // Pressing a chosen option again clears it. A click arrives before the change it causes.
+  input.addEventListener("click", () => {
+    if (pick !== "one" || state.picks[question] !== key) return;
+    delete state.picks[question];
     changed();
   });
   refreshers.push(() => {
@@ -151,7 +160,7 @@ const block = (title, help, ...content) => make("div", { className: "question" }
 main.append(
   make("section", { id: "built-in", className: "family" },
     make("h2", { textContent: "Built in" }),
-    make("p", { className: "about", textContent: "Part of every project, so there is nothing to tick." }),
+    make("p", { className: "about", textContent: "Part of every project, so there is nothing to choose." }),
     block("The moments people forget to design", "Shown in the style you have chosen. How it looks while people wait is a choice, under Content.",
       factRow("Moments", alwaysDrawn.map(([view, name, text]) => factCard(name, text, addSample(view))))),
     block("Three laws that always apply", "They describe how people behave, so they are the same for every brand. Try the first and last.",
@@ -213,7 +222,7 @@ document.querySelector("#clear").addEventListener("click", () => {
 
 function clashes({ style, scheme, motion, depth, mode, image, layout, form, nav, screen }) {
   const found = [];
-  if (motion === "still" && state.techniques.length) found.push("You chose Still, so the motion techniques you ticked would only fade.");
+  if (motion === "still" && state.techniques.length) found.push("You chose Still, so the motion techniques you chose would only fade.");
   if (depth === "soft" && scheme === "contrast") found.push("Extruded shapes rely on faint edges, which works against High contrast.");
   if (layout === "full" && image === "none") found.push("Full width usually needs a strong picture, and you chose No images.");
   if (depth === "glow" && mode === "light") found.push("Glowing edges hardly show on a light background.");
@@ -248,7 +257,7 @@ function refresh() {
     const tune = style ? { ...starting, ...questions.style.options[style][3], hue: tuning().hue } : tuning();
     dress(box, own, tune, name);
   }
-  document.documentElement.style.setProperty("--hue", tuning().hue);
+  dress(document.body, look(), tuning());
   for (const run of refreshers) run();
   if (nameInput.value !== state.name) nameInput.value = state.name;
   summarise();

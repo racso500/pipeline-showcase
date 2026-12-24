@@ -62,9 +62,13 @@ const sections = {
 };
 
 const table = `<table><thead><tr>${join(["Walk", "Day", "Places"], (name) => `<th scope="col"><button type="button" data-sort>${name}</button></th>`)}</tr></thead><tbody>${join(walks, (row) => `<tr>${join(row, (cell) => `<td>${cell}</td>`)}</tr>`)}</tbody></table>`;
-const dialog = `<div class="behind">${card("pin", "Cove Head", "Saturday at 9:00")}${quiet("Cancel my place", 'data-toggle aria-expanded="true"')}</div>
-  <div class="veil"></div><div class="pop dlg" role="group" aria-label="Cancel your place?"><b class="h2">Cancel your place?</b><p class="p">Someone else will be offered it.</p><div class="pair">${btn("Keep it", "data-close")}${quiet("Cancel it", "data-close")}</div></div>`;
-const notice = `<div class="behind">${card("bag", "Wool hat", "Size medium")}<div class="near"><span class="bag">${svg("bag")}<b class="pop count">1</b></span>${btn("Add to bag", 'data-toggle="show"')}</div></div><div class="pop note"><span class="seal">${svg("tick")}</span><span>Added to your bag</span>${mini("close", "Close", "data-close")}</div>`;
+const ask = `<b class="h2">Cancel your place?</b><p class="p">Someone else will be offered it.</p><div class="pair">${btn("Keep it", "data-close")}${quiet("Cancel it", "data-close")}</div>`;
+const opener = (text) => `<div class="pair">${quiet(text, 'data-toggle aria-expanded="true"')}</div>`;
+// Two kinds open beside their button. The others cover the page, so they are shown here and can be opened for real.
+const dialog = (kind) => (["popover", "inline"].includes(kind)
+  ? `<div class="stack wide">${opener("Cancel my place")}<div class="pop dlg dlg-${kind}" role="group" aria-label="Cancel your place?">${ask}</div></div>`
+  : `<div class="stack wide"><div class="dlg dlg-${kind}" role="group" aria-label="${kind} sample"><b class="h2">Cancel your place?</b><p class="p">Someone else will be offered it.</p></div><div class="pair">${quiet("Open it", "data-modal")}</div></div><dialog class="dlg dlg-${kind}" aria-label="Cancel your place?">${ask}</dialog>`);
+const notice = `<div class="near"><span class="bag">${svg("bag")}<b class="pop count">1</b></span>${btn("Add to bag", 'data-toggle="show"')}</div><div class="pop note"><span class="seal">${svg("tick")}</span><span>Added to your bag</span>${mini("close", "Close", "data-close")}</div>`;
 const loading = `<div class="load"><div class="done">${card("sun", "Beacon", "Sunrise, 2 places")}${card("clock", "Low Sands", "Sunday, 11 places")}</div><div class="wait-skeleton">${'<div class="panel item"><i></i><div><i></i><i></i></div></div>'.repeat(2)}</div><div class="wait-spinner"><span class="spin"></span>Finding walks</div><div class="wait-bar"><span class="track"><span></span></span>Finding walks</div></div><button type="button" class="btn" data-load><span class="spin"></span><span>Find walks</span></button>`;
 const image = '<div class="pic"><img alt=""><span class="wash"></span></div>';
 const row = (name, day) => `<li class="panel"><b>${name}</b><small>${day}</small></li>`;
@@ -81,6 +85,7 @@ const views = {
   buttons: () => `<div class="stack">${main}<button type="button" class="btn" disabled><span class="btn-icon">${svg("clock")}</span><span>Fully booked</span></button></div>`,
   form: (id) => `<div class="stack wide">${field(`${id}-a`, "Name", "text", "Sam")}${field(`${id}-b`, "Email", "text")}</div>`,
   choice: (id, look) => `<div class="stack wide">${picker(look, id)}</div>`,
+  options: (id) => `<div class="opts" role="radiogroup" aria-label="Which walk?">${join(walks.slice(0, 3), ([name, day], i) => `<label for="${id}-${i}"><input id="${id}-${i}" type="radio" name="${id}" ${i === 1 ? "checked" : ""}><span class="opt-name">${name}</span><small>${day}</small></label>`)}</div>`,
   toggle: (id, look) => `<div class="stack">${toggles[look](id)}</div>`,
   nav: (id, look) => bar(look, id),
   sections: (id, look) => `<div class="stack wide">${sections[look]}</div>`,
@@ -89,7 +94,7 @@ const views = {
     return look === "carousel" ? `<div class="swipe" tabindex="0" role="group" aria-label="Walks, scroll sideways">${list}</div>` : list;
   },
   table: () => table,
-  dialog: () => dialog,
+  dialog: (id, look) => dialog(look),
   notice: () => notice,
   loading: () => loading,
   layout: () => `<div class="plan">${join(["Heading", "Picture", "Text", "Text", "Text"], (name) => `<span>${name}</span>`)}</div>`,
@@ -126,7 +131,7 @@ let count = 0;
 // `variant` picks between elements that are built differently, such as tabs and an accordion.
 export function sample(view, variant) {
   const box = document.createElement("div");
-  box.className = "s";
+  box.className = "s look";
   box.dataset.view = view;
   box.innerHTML = views[view](`sample-${++count}`, variant);
   wire(box);
@@ -146,9 +151,15 @@ export function dress(box, look, tune, name) {
   for (const button of box.querySelectorAll("[data-mode-is]")) button.setAttribute("aria-pressed", String(button.dataset.modeIs === box.dataset.mode));
   for (const key of Object.keys(tunes)) box.style.setProperty(`--${key}`, tune[key] + (units[key] ?? "px"));
 
+  if (!box.dataset.view) return; // The page itself only needs the colours.
+
   const says = copy[look.tone];
   const text = { h: says.h, p: says[look.length === "explain" ? "explain" : "brief"], more: says.explain, b: says.b };
-  for (const el of box.querySelectorAll("[data-copy]")) if (el.textContent !== text[el.dataset.copy]) el.textContent = text[el.dataset.copy];
+  for (const el of box.querySelectorAll("[data-copy]")) {
+    // A button that is busy saying "Booked" gets its words when it has finished.
+    if (el.closest("[data-busy]")) el.dataset.next = text[el.dataset.copy];
+    else if (el.textContent !== text[el.dataset.copy]) el.textContent = text[el.dataset.copy];
+  }
   for (const el of box.querySelectorAll("[data-name]")) el.textContent = name;
   for (const img of box.querySelectorAll("img")) {
     const file = files[look.image];

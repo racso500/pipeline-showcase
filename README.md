@@ -17,7 +17,7 @@ The site is plain files in `public/`, with no build step.
 
 ## The design configurator
 
-The home page shows design styles, options and principles as working elements, to try, tick and tune. Choices are kept in the visitor's browser and never sent anywhere.
+The home page shows design styles, options and principles as working elements, to try, choose and tune. Choices are kept in the visitor's browser and never sent anywhere.
 
 | File in `public/configurator/` | What it holds |
 |---|---|

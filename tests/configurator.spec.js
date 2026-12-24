@@ -42,6 +42,23 @@ test("a style suggests the rest, and a choice overrules it", async ({ page }) =>
   await expect(preview(page)).toHaveAttribute("data-depth", "hard");
 });
 
+test("anywhere on an option chooses it, and pressing again clears it", async ({ page }) => {
+  const option = page.locator(".card", { has: page.locator("#button-soft") });
+  const chosen = page.locator("#button-soft");
+  await option.click({ position: { x: 5, y: 5 } });
+  await expect(chosen).toBeChecked();
+  const shade = (el) => getComputedStyle(el).backgroundColor;
+  await expect.poll(() => option.evaluate(shade)).not.toBe("rgba(0, 0, 0, 0)");
+  await option.click({ position: { x: 5, y: 5 } });
+  await expect(chosen).not.toBeChecked();
+
+  // Using the element chooses it too, and using it again doesn't clear it.
+  await option.getByRole("button", { name: "Book a place" }).click();
+  await expect(chosen).toBeChecked();
+  await option.getByRole("button", { name: "Booked", exact: true }).click();
+  await expect(chosen).toBeChecked();
+});
+
 test("choices, tuning and the name are remembered, then cleared", async ({ page }) => {
   await choose(page, "tone-friendly");
   await choose(page, "technique-pulse");
@@ -86,9 +103,12 @@ test("sliders change every element at once", async ({ page }) => {
   await page.getByLabel("Reading size").fill("20");
   await page.getByLabel("Icon size").fill("40");
   await page.getByLabel("Line thickness").fill("4");
+  await page.getByLabel("Corner roundness").fill("20");
   await expect.poll(async () => (await size("button-filled", ".btn[data-press]")).minHeight).toBe("60px");
   expect((await size("form-boxed", "input[type=text] >> nth=0")).minHeight).toBe("60px");
   expect((await size("form-boxed", "input[type=text] >> nth=0")).borderTopWidth).toBe("4px");
+  expect((await size("depth-flat", ".panel")).borderTopLeftRadius).toBe("20px");
+  expect(await page.locator(".card", { has: page.locator("#depth-flat") }).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("20px");
   expect((await size("depth-flat", ".p")).fontSize).toBe("20px");
   expect((await size("icons-outlined", ".i >> nth=0")).width).toBe("40px");
 });
@@ -108,18 +128,17 @@ test("the elements really work", async ({ page }) => {
   await expect(card("sections-tabs").locator(".part:visible")).toContainText("Boots");
   await card("table-ruled").getByRole("button", { name: "Places" }).click();
   await expect(card("table-ruled").locator("tbody td:last-child")).toHaveText(["2", "4", "8", "11"]);
-  await card("dialog-centre").getByRole("button", { name: "Keep it" }).click();
-  await expect(card("dialog-centre").locator(".dlg")).toBeHidden();
-  await card("dialog-centre").getByRole("button", { name: "Cancel my place" }).click();
-  await expect(card("dialog-centre").locator(".dlg")).toBeVisible();
+  await card("dialog-sheet").getByRole("button", { name: "Open it" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Keep it" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await card("dialog-popover").getByRole("button", { name: "Keep it" }).click();
+  await expect(card("dialog-popover").locator(".dlg")).toBeHidden();
   await card("technique-page").getByRole("button", { name: "Cove Head" }).click();
   await expect(card("technique-page").getByRole("button", { name: "Back" })).toBeFocused();
 
   const email = page.locator("[data-email]");
   await email.fill("sam@example.com");
   await expect(email).toHaveAttribute("aria-invalid", "false");
-  // Trying an element never ticks a choice.
-  await expect(page.locator("#choices .pick input:checked")).toHaveCount(0);
 });
 
 test("people who ask for less motion get a fade", async ({ page }) => {

@@ -144,6 +144,35 @@ export const questions = {
       dropdown: ["Drop-down", "Hides the options. Only for long lists."],
     },
   },
+  selected: {
+    title: "Showing what is chosen", pick: "one", view: "options",
+    help: "Each needs more than a colour change, so everyone can see it.",
+    options: {
+      shade: ["Shaded area", "The whole option is shaded and its name reversed."],
+      outline: ["Outline", "A thick line around the chosen one."],
+      fill: ["Solid colour", "The whole option takes the brand colour."],
+      bar: ["Side bar", "A strong bar at the leading edge."],
+      tick: ["Tick box", "A visible box to tick. Familiar, but one more thing to look at."],
+    },
+  },
+  holder: {
+    title: "Holding each option", pick: "one", view: "options",
+    options: {
+      none: ["No box", "Space alone keeps them apart. The calmest."],
+      box: ["Boxed", "A line around each one."],
+      tint: ["Tinted block", "Each sits on its own block of colour."],
+      lines: ["Lines between", "Good for long lists."],
+    },
+  },
+  area: {
+    title: "Where people can press", pick: "one", view: "options",
+    help: "Press on and around the names to see what responds.",
+    options: {
+      whole: ["The whole area", "Anywhere on the option. The easiest to hit."],
+      name: ["The name", "Leaves room for other links inside the option."],
+      control: ["A small control", "Only the circle. Precise, and easy to miss."],
+    },
+  },
   toggle: {
     title: "Turning things on", pick: "one", view: "toggle",
     options: {
@@ -196,7 +225,7 @@ export const questions = {
   },
   dialog: {
     title: "Asking and confirming", pick: "one", view: "dialog", wide: true,
-    help: "Close them and open them again.",
+    help: "Open each one to see it on the page.",
     options: {
       centre: ["Centred box", "Interrupts. For decisions that matter."],
       panel: ["Side panel", "Keeps the page in view while you work."],
@@ -262,7 +291,7 @@ export const questions = {
   },
   technique: {
     title: "Motion techniques", pick: "many",
-    help: "Tick as many as you like. Anything left unticked is off limits.",
+    help: "Choose as many as you like. Anything you leave out is off limits.",
     options: {
       pulse: ["Pulse to confirm", "A brief pulse on the thing you pressed shows that it worked."],
       expand: ["Expand the same element", "The card you press grows into the next view, so you never lose your place."],
@@ -320,15 +349,15 @@ const hueName = (v) => hueNames.find(([end]) => v < end)[1];
 
 export const families = [
   ["look", "Look", "What people notice first.", ["style", "scheme", "mode", "type", "depth", "icons", "image"]],
-  ["controls", "Controls", "What people press, type in and choose from.", ["button", "form", "choice", "toggle", "nav"]],
+  ["controls", "Controls", "What people press, type in and choose from.", ["button", "form", "choice", "selected", "holder", "area", "toggle", "nav"]],
   ["content", "Content", "How things are laid out, shown and announced.", ["layout", "screen", "sections", "collection", "table", "dialog", "notice", "loading"]],
   ["feel", "Feel", "How it moves and how it speaks.", ["motion", "technique", "tone", "length"]],
 ];
 
 // Used until you choose a style or answer a question.
 export const start = {
-  scheme: "accent", mode: "light", type: "single", depth: "flat", image: "illustration", icons: "outlined",
-  button: "filled", form: "boxed", choice: "radios", toggle: "switch", nav: "top",
+  scheme: "accent", mode: "auto", type: "single", depth: "flat", image: "illustration", icons: "outlined",
+  button: "filled", form: "boxed", choice: "radios", selected: "shade", holder: "none", area: "whole", toggle: "switch", nav: "top",
   layout: "columns", screen: "equal", sections: "tabs", collection: "cards", table: "ruled", dialog: "centre", notice: "inline", loading: "skeleton",
   motion: "lively", tone: "plain", length: "brief",
 };

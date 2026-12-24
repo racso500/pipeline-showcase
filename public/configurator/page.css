@@ -1,30 +1,30 @@
-/* The page around the elements. Yellow means one thing here: you chose this. */
+/* The page around the elements. */
 @font-face { font-family: "Archivo"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Fredoka"; src: url("/fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
+/* The colours come from .look in samples.css, so the page wears the design you are choosing. */
 .configurator {
-  --wall: light-dark(#dde3ea, #0d1524);
-  --raised: light-dark(#eef1f5, #18233a);
-  --ink: light-dark(#14213d, #eef2f8);
-  --quiet: light-dark(#43506a, #b3bfd3);
-  --rule: light-dark(#a9b4c4, #3b4964);
-  --field: light-dark(#6a778f, #7d8ba6);
-  --chosen: #f4c430;
-  --on-chosen: #14213d;
-  --brand: light-dark(oklch(0.48 0.13 var(--hue)), oklch(0.8 0.11 var(--hue)));
+  --wall: var(--solid);
+  --raised: var(--surface);
+  --quiet: var(--soft-ink);
+  --rule: var(--hair);
+  --field: var(--soft-ink);
+  --brand: var(--accent);
   --edge: clamp(1rem, 3vw, 2.75rem);
-  background: var(--wall);
+  background: var(--bg) fixed;
   color: var(--ink);
   font: 1rem/1.5 "Archivo", system-ui, sans-serif;
 }
+.configurator[data-mode="light"] { color-scheme: light; }
+.configurator[data-mode="dark"] { color-scheme: dark; }
 .configurator :is(h1, h2, h3, h4, p, ul, ol) { margin: 0; }
 .configurator :is(button, input):where(:not(.s *)) { font: inherit; color: inherit; }
 .configurator :is(a, button, input, select, summary, [tabindex="0"]):focus-visible, .configurator #choices:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .configurator #choices:focus { outline: none; }
-.configurator button:where(:not(.s *)) { min-height: 2.5rem; padding: 0.25rem 0.9rem; border: 1.5px solid var(--field); border-radius: 4px; background: none; font-weight: 600; cursor: pointer; }
+.configurator button:where(:not(.s *)) { min-height: 2.5rem; padding: 0.25rem 0.9rem; border: 1.5px solid var(--field); border-radius: var(--r-control); background: none; font-weight: 600; cursor: pointer; }
 .configurator button:where(:not(.s *)):hover { border-color: var(--ink); }
 .configurator button:where(:not(.s *)):active { transform: translateY(1px); }
 .configurator [hidden] { display: none !important; }
@@ -36,7 +36,7 @@ header { display: grid; gap: 1.25rem 4rem; padding: clamp(1.5rem, 4vw, 3.25rem) 
 .intro { display: grid; justify-items: start; align-content: end; gap: 0.3rem; max-width: 34rem; }
 .intro > p:first-child { margin-bottom: 0.9rem; font-size: 1.125rem; text-wrap: pretty; }
 .intro label { font-weight: 650; }
-.intro input { width: min(100%, 20rem); box-sizing: border-box; min-height: 2.75rem; padding: 0.4rem 0.75rem; border: 1.5px solid var(--field); border-radius: 4px; background: var(--raised); }
+.intro input { width: min(100%, 20rem); box-sizing: border-box; min-height: 2.75rem; padding: 0.4rem 0.75rem; border: 1.5px solid var(--field); border-radius: var(--r-control); background: var(--raised); }
 .intro input::placeholder { color: var(--quiet); opacity: 1; }
 #private { color: var(--quiet); font-size: 0.9375rem; }
 
@@ -57,36 +57,35 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .question .help { clear: both; max-width: 60ch; padding-top: 0.35rem; color: var(--quiet); }
 .undo { position: absolute; right: 0; top: clamp(1.4rem, 2.6vw, 2.15rem); }
 
-.cards { clear: both; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 1.5rem 1.25rem; padding-top: 1rem; }
+.cards { clear: both; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 1rem 0.75rem; margin: 1rem -1rem 0; }
 .question { container-type: inline-size; }
 .count { display: none; color: var(--quiet); font-weight: 500; font-size: 1rem; letter-spacing: 0; }
 /* On a phone each question is a row to swipe, so the page stays a sensible length. */
 @media (max-width: 40rem) {
-  .question .cards { grid: auto auto auto / none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 0 1rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--edge) * -1); padding: 1rem var(--edge) 0.75rem; scroll-padding-inline: var(--edge); }
+  .question .cards { grid: auto auto auto / none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 0 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0.6rem calc(var(--edge) * -1) 0; padding: 0.3rem calc(var(--edge) - 0.5rem) 0.75rem; scroll-padding-inline: calc(var(--edge) - 0.5rem); }
   .question .card { scroll-snap-align: start; }
-  .count { display: inline; }
+  .count { display: inline; white-space: nowrap; }
 }
 @media (min-width: 40.01rem) {
   .cards-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
 }
-.card { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; }
-.frame { position: relative; z-index: 1; min-width: 0; border-radius: 6px 6px 0 0; overflow: hidden; background: var(--raised); }
-.card .pick { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.3rem 0.7rem; box-sizing: border-box; border-radius: 0 0 6px 6px; background: var(--raised); font-weight: 650; cursor: pointer; }
-.card .pick::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
-.card:hover .pick:not(:has(:checked)) { background: light-dark(#fff, #22304c); }
-.card .pick:has(:checked) { background: var(--chosen); color: var(--on-chosen); }
-.card:has(.pick :checked) .frame { box-shadow: 0 0 0 4px var(--chosen); }
-.card .pick:has(:checked)::after { box-shadow: 0 0 0 4px var(--chosen); }
-.card:has(.pick input:focus-visible) .pick::after { outline: 3px solid var(--ink); outline-offset: 6px; }
-.pick input { appearance: none; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; flex: none; margin: 0; border: 2px solid var(--field); border-radius: 4px; outline: none !important; cursor: pointer; }
-.pick input[type="radio"] { border-radius: 50%; }
-.pick input::before { content: ""; width: 0.95rem; height: 0.95rem; background: currentcolor; clip-path: polygon(8% 52%, 22% 38%, 41% 57%, 79% 17%, 93% 31%, 41% 85%); transform: scale(0); }
-.pick input:checked { border-color: var(--on-chosen); }
-.pick input:checked::before { transform: none; }
-.card > p { padding: 0.55rem 0.1rem 0; color: var(--quiet); font-size: 0.9375rem; text-wrap: pretty; }
-.badge { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0 0.5rem; border-radius: 3px; background: var(--ink); color: var(--wall); font-size: 0.8125rem; font-weight: 650; line-height: 1.7; }
-.fact .frame { border-radius: 6px; }
-.fact h4 { padding-top: 0.65rem; font-size: 1rem; font-weight: 700; }
+/* An option is the element, its name and a line about it, with no box. Pressing
+   anywhere on it chooses it. The label covers it all, and the element's own controls sit above and still work. */
+.card { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; padding: 1.1rem 1rem; border-radius: var(--r); }
+.frame { position: relative; z-index: 1; display: grid; align-items: end; min-width: 0; pointer-events: none; }
+.frame :is(button, input, select, label, summary, [tabindex="0"], .days, .tilts), .fact .frame { pointer-events: auto; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; min-height: 2rem; padding-top: 0.7rem; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+.pick::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
+.pick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.name { padding: 0 0.1rem; border-radius: min(var(--r-control), 0.5em); }
+.badge { color: var(--quiet); font-size: 0.9375rem; font-weight: 500; }
+.card:has(.pick):hover { background: color-mix(in oklab, var(--shade) 45%, transparent); }
+/* Chosen: the whole option is shaded, and its name is reversed so it doesn't rest on the shade alone. */
+.card.card:has(.pick :checked) { background: var(--shade); }
+.pick:has(:checked) .name { padding: 0 0.5rem; background: var(--ink); color: var(--wall); }
+.card:has(.pick input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.card > p { max-width: 38ch; color: var(--quiet); font-size: 0.9375rem; text-wrap: pretty; }
+.fact h4 { padding-top: 0.7rem; font-size: 1rem; font-weight: 700; }
 .fact > p { padding-top: 0.15rem; }
 
 .tunes { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem 2rem; max-width: 46rem; padding-top: 1rem; }
@@ -101,7 +100,7 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .tune-hue input::-moz-range-thumb { background: var(--brand); border-color: var(--ink); }
 
 /* Your design */
-#panel { position: fixed; inset: auto 0 0; z-index: 10; background: light-dark(#f7f9fb, #18233a); border-top: 1.5px solid var(--ink); }
+#panel { position: fixed; inset: auto 0 0; z-index: 10; background: var(--wall); border-top: 1.5px solid var(--ink); }
 .panel-bar { display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem var(--edge); }
 .panel-bar p { margin-right: auto; font-weight: 650; }
 #thumbnail { border: 1px solid var(--rule); border-radius: 5px; }
@@ -109,8 +108,8 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 #panel.open #panel-body { display: block; }
 .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; }
 .panel-head h2 { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.015em; }
-#preview { border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
-#clashes p { margin-top: 0.75rem; padding: 0.6rem 0.8rem; border: 1.5px solid var(--ink); border-radius: 4px; }
+#preview { padding: 0.25rem 0 1rem; border-bottom: 1px solid var(--rule); }
+#clashes p { margin-top: 0.75rem; padding: 0.6rem 0.8rem; border: 1.5px solid var(--ink); border-radius: var(--r-control); }
 #nothing { padding-top: 1rem; color: var(--quiet); }
 #decisions { padding: 0.75rem 0 1rem; list-style: none; }
 #decisions li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); }
@@ -122,13 +121,13 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
   header { grid-template-columns: 1.35fr 1fr; }
   nav ul { justify-content: flex-start; }
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) clamp(22rem, 29vw, 30rem); gap: clamp(1.5rem, 3vw, 3rem); padding-bottom: 4rem; }
-  #panel { position: sticky; inset: 3.9rem auto auto; align-self: start; margin-top: clamp(2rem, 4vw, 3.5rem); border: 0; border-radius: 8px; }
+  #panel { position: sticky; inset: 3.9rem auto auto; align-self: start; margin-top: clamp(2rem, 4vw, 3.5rem); border: 0; border-left: 1.5px solid var(--rule); background: none; }
   .panel-bar { display: none; }
-  #panel-body { display: block; max-height: calc(100svh - 5rem); box-sizing: border-box; padding: 1.1rem 1.25rem 1.25rem; border: 0; }
+  #panel-body { display: block; max-height: calc(100svh - 5rem); box-sizing: border-box; padding: 0 0.5rem 1.25rem clamp(1.25rem, 2vw, 2rem); border: 0; }
 }
 
 /* Pictures of the principles */
-.picture { display: grid; place-items: center; aspect-ratio: 2 / 1; padding: 0.75rem; }
+.picture { max-width: 20rem; aspect-ratio: 2 / 1; }
 .picture svg { width: 100%; height: 100%; }
 .picture .q { fill: var(--rule); }
 .picture .w { fill: var(--raised); }
@@ -138,7 +137,7 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .picture text { fill: var(--quiet); font: 500 21px "Archivo", sans-serif; }
 .picture .strong text { fill: var(--ink); font-weight: 750; }
 .picture .s { font-size: 13px; }
-.try { display: grid; align-content: center; gap: 0.75rem; min-height: 11rem; padding: 0.9rem; box-sizing: border-box; }
+.try { display: grid; align-content: center; gap: 0.75rem; min-height: 11rem; }
 .reach { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 4.4rem; }
 .reach-time { grid-column: 1 / -1; font-size: 0.9375rem; }
 .configurator .reach-target { border: 0; background: var(--brand); padding: 0; min-height: 0; }
@@ -153,5 +152,8 @@ nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .rules li::marker { font-weight: 750; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.configurator) { scroll-behavior: smooth; }
-  .pick input::before { transition: transform 160ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+  .card { transition: background-color 160ms; }
 }
+
+/* A control that is switched off lets the press through, so it still chooses the option. */
+.frame :disabled { pointer-events: none; }
